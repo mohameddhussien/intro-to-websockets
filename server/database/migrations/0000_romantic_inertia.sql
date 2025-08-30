@@ -15,7 +15,7 @@ CREATE TABLE `project` (
 	`technologies` text,
 	`startDate` text NOT NULL,
 	`endDate` text,
-	`createdAt` text DEFAULT '2025-08-28T19:29:35.637Z' NOT NULL
+	`createdAt` text DEFAULT '2025-08-30T01:30:02.768Z' NOT NULL
 );
 --> statement-breakpoint
 CREATE INDEX `title_idx` ON `project` (`title`);--> statement-breakpoint

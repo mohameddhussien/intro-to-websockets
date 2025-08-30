@@ -1,30 +1,24 @@
 <template>
   <UApp>
     <UContainer class="min-h-screen flex flex-col my-4">
-      <div class="mb-2 text-right">
-        <UButton square variant="ghost" color="neutral"
-          :icon="$colorMode.preference === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'" @click="isDarkMode = !isDarkMode" />
-      </div>
-
       <UCard variant="subtle">
         <template #header>
           <h3 class="text-lg font-semibold leading-6">
-            <NuxtLink to="/">
-              WebSockets
-            </NuxtLink>
+            <NuxtLink to="/">WebSockets</NuxtLink>
           </h3>
-          <UButton v-if="!loggedIn" to="/api/auth/github" icon="i-simple-icons-github" label="Login with GitHub"
-            color="neutral" size="xs" external />
-          <div v-else class="flex flex-wrap -mx-2 sm:mx-0">
-            <UDropdownMenu v-if="user" :items="items">
-              <UButton color="neutral" variant="ghost" trailing-icon="i-lucide-chevron-down">
-                <UAvatar :src="user.avatar_url" :alt="user.login" size="3xs" />
-                {{ user.login }}
-              </UButton>
-            </UDropdownMenu>
-          </div>
+          <UDropdownMenu :items="providers">
+            <UButton v-if="!loggedIn" icon="i-lucide-menu" color="neutral" variant="outline" />
+            <template v-else>
+              <UTooltip :text="data?.user?.name!">
+                <UAvatar :alt="data?.user?.name!" :src="data?.user?.image!" size="xs" color="neutral"
+                  variant="outline" />
+              </UTooltip>
+            </template>
+          </UDropdownMenu>
         </template>
-        <NuxtPage />
+        <template #default>
+          <NuxtPage />
+        </template>
       </UCard>
 
       <footer class="text-center mt-2">
@@ -42,16 +36,36 @@
   </UApp>
 </template>
 <script setup lang="ts">
-import type { DropdownMenuItem } from '#ui/types';
+import type { DropdownMenuItem } from '@nuxt/ui';
 
-const { loggedIn, user, clear } = useUserSession()
+const { data, signIn, signOut, status } = useAuth()
+const loggedIn = computed(() => status.value == 'authenticated')
 const colorMode = useColorMode()
 
-watch(loggedIn, () => !loggedIn.value && navigateTo('/'))
+const themeIcon = computed(() => colorMode.preference === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun')
+
+const items = {
+  auth: [
+    [{ label: 'Basic Settings', icon: 'i-lucide-settings', children: [{ label: 'Theme', get icon() { return themeIcon.value }, onSelect: () => { isDarkMode.value = !isDarkMode.value } }] }],
+    [{ label: 'Logout', icon: 'i-lucide-log-out', onSelect: async () => await signOut() }]
+  ] satisfies DropdownMenuItem[][],
+  unAuth: [
+    { label: 'Github', icon: 'i-lucide:github', onSelect: async () => await signIn('github') },
+    { label: 'Google', onSelect: async () => await signIn('google') },
+  ] satisfies DropdownMenuItem[]
+}
+
+const initProviders = (isLoggedIn: boolean) => isLoggedIn ? items.auth : items.unAuth
+const providers = ref(initProviders(loggedIn.value))
+
+watch(loggedIn, (newVal) => {
+  providers.value = initProviders(newVal)
+  !newVal && navigateTo('/')
+})
 
 const isDarkMode = computed({
   get: () => colorMode.preference === 'dark',
-  set: () => (colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark')
+  set: () => { colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark' }
 })
 
 useHead({
@@ -69,7 +83,6 @@ useSeoMeta({
   twitterCard: 'summary_large_image'
 })
 
-const items = [{ label: 'Logout', icon: 'i-lucide-log-out', onSelect: clear }] satisfies DropdownMenuItem[]
 </script>
 
 <style lang="postcss">

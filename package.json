@@ -21,13 +21,13 @@
     "drizzle-orm": "0.44.2",
     "h3-zod": "^0.5.3",
     "nuxt": "^3.17.5",
-    "nuxt-auth-utils": "^0.5.20",
     "pinia": "^3.0.3",
     "zod": "^3.25.67"
   },
   "devDependencies": {
     "@nuxt/devtools": "^2.5.0",
     "@nuxt/eslint": "^1.4.1",
+    "@sidebase/nuxt-auth": "^1.0.2",
     "eslint": "^9.29.0",
     "typescript": "^5.8.3",
     "wrangler": "^4.20.1"

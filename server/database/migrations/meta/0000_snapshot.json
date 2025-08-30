@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "1c0eecf2-fba0-4e05-b2d9-51ed628fe2ab",
+  "id": "18c793b6-2365-4ff3-8515-5a344a6a5921",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "link": {
@@ -123,7 +123,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'2025-08-28T19:29:35.637Z'"
+          "default": "'2025-08-30T01:30:02.768Z'"
         }
       },
       "indexes": {
